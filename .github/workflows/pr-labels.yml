@@ -1,7 +1,8 @@
 name: Auto Labeller
 
 on:
-  pull_request_target:
+  # After resolving a merge conflict, edit the PR to refresh its labels.
+  pull_request:
     types:
       - opened
       - edited
@@ -9,13 +10,15 @@ on:
 jobs:
   labelling:
     name: Labelling
-    # Necessary fragments of the pinned action's pattern. Unchecked labels can remove labels.
+    # Label forks manually. Unchecked boxes can remove labels, including in legacy bodies.
     if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.type == 'User' &&
+      !endsWith(github.actor, '[bot]') &&
       contains(github.event.pull_request.body, '- [') &&
       (contains(github.event.pull_request.body, '] `') || contains(github.event.pull_request.body, ']`'))
     runs-on: blacksmith-2vcpu-ubuntu-2404
     permissions:
-      contents: read
       pull-requests: write
     steps:
       - uses: harupy/auto-labeling@937d558e37285af6ca5c5813a826cf6f0d66bf0f # master
